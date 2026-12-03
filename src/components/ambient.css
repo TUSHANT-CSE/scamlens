@@ -1,0 +1,510 @@
+/* Decorative layer only. App content and the scanner halo belong above z=0. */
+.ambient-scene {
+  --ambient-paper: #f7f4e9;
+  --ambient-sage: #dfe8d2;
+  --ambient-gold: #f2dfb3;
+  --ambient-teal: #dde8df;
+  --ambient-liquid: rgb(255 226 152 / 30%);
+  --ambient-liquid-core: rgb(255 241 199 / 44%);
+  --ambient-ring: rgb(125 141 103 / 18%);
+  --ambient-streak: rgb(161 138 88 / 26%);
+  --ambient-streak-head: rgb(138 114 66 / 48%);
+  --ambient-beam-core: rgb(255 244 206 / 62%);
+  --ambient-beam-halo: rgb(226 235 213 / 26%);
+  --ambient-beam-lamp: rgb(255 249 226 / 70%);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+  contain: strict;
+  background: var(--ambient-paper);
+}
+
+.ambient-scene__mesh {
+  position: absolute;
+  inset: -22%;
+  background:
+    radial-gradient(
+      ellipse at 18% 30%,
+      var(--ambient-sage) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 80% 24%,
+      var(--ambient-gold) 0%,
+      transparent 48%
+    ),
+    radial-gradient(ellipse at 75% 85%, var(--ambient-teal) 0%, transparent 52%);
+  transform: translate3d(-2%, -1%, 0) scale(1.03);
+  will-change: transform;
+  animation: ambient-scene-drift 28s ease-in-out infinite alternate;
+}
+
+/* One slow searchlight: a cone of light pivoting from a lamp just above the
+   fold. Both wedges live in a single conic gradient so the whole layer is one
+   composited transform — no blur pass over the viewport. */
+.ambient-scene__beam {
+  position: absolute;
+  inset: -35%;
+  transform: rotate(-4deg);
+  transform-origin: 59% 14%;
+  background:
+    radial-gradient(
+      30vmax 22vmax at 59% 14%,
+      var(--ambient-beam-lamp),
+      transparent 64%
+    ),
+    conic-gradient(
+      at 59% 14%,
+      transparent 0 152deg,
+      var(--ambient-beam-halo) 164deg,
+      var(--ambient-beam-core) 173deg 181deg,
+      var(--ambient-beam-halo) 192deg,
+      transparent 202deg 210deg,
+      var(--ambient-beam-halo) 218deg,
+      transparent 228deg
+    );
+  opacity: 0.5;
+  will-change: transform, opacity;
+  animation: ambient-scene-sweep 26s ease-in-out infinite alternate;
+}
+
+.ambient-scene__meteors {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* Each streak is a head-led trail rotated onto its own fall axis. */
+.ambient-scene__meteor {
+  position: absolute;
+  top: -20%;
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--ambient-streak) 58%,
+    var(--ambient-streak-head)
+  );
+  opacity: 0;
+  transform: rotate(var(--m-tilt, 16deg)) translateY(-28vh);
+  animation-name: ambient-scene-meteor;
+  animation-timing-function: cubic-bezier(0.36, 0.08, 0.72, 0.55);
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* The cursor is a point; both droplets hang off it and only ever get a
+   transform, so the whole liquid stays on the compositor. */
+.ambient-scene__liquid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 520ms ease;
+  will-change: transform, opacity;
+}
+
+/* Wide, soft, and a beat behind: it stretches along the direction of travel. */
+.ambient-scene__liquid-halo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(300px, 44vw, 620px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    var(--ambient-liquid) 0%,
+    transparent 66%
+  );
+  will-change: transform;
+}
+
+/* Tight and brighter, nearly on the pointer: where the drop is still attached. */
+.ambient-scene__liquid-core {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68px;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    var(--ambient-liquid-core) 0%,
+    transparent 70%
+  );
+  will-change: transform;
+}
+
+.ambient-scene__breathing {
+  position: absolute;
+  top: 46%;
+  right: -12%;
+  width: clamp(380px, 70vw, 1000px);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+
+.ambient-scene__circle {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--ambient-ring);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.65);
+  animation: ambient-scene-breathe 18s ease-out infinite;
+}
+
+.ambient-scene__circle:nth-child(2) {
+  animation-delay: -6s;
+}
+
+.ambient-scene__circle:nth-child(3) {
+  animation-delay: -12s;
+}
+
+.ambient-scene__grain {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0.025;
+  mix-blend-mode: multiply;
+}
+
+.ambient-scene__dim {
+  position: absolute;
+  inset: 0;
+  background: #11291e;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+
+.ambient-scene[data-focused="true"] .ambient-scene__dim {
+  opacity: 0.05;
+}
+
+.theme-night .ambient-scene,
+.ambient-scene.theme-night {
+  --ambient-paper: #112720;
+  --ambient-sage: #263f32;
+  --ambient-gold: #4a422b;
+  --ambient-teal: #143b39;
+  --ambient-liquid: rgb(231 194 108 / 19%);
+  --ambient-liquid-core: rgb(246 229 170 / 33%);
+  --ambient-ring: rgb(207 181 117 / 13%);
+  --ambient-streak: rgb(233 205 143 / 24%);
+  --ambient-streak-head: rgb(255 246 214 / 76%);
+  --ambient-beam-core: rgb(226 183 96 / 30%);
+  --ambient-beam-halo: rgb(120 158 128 / 14%);
+  --ambient-beam-lamp: rgb(243 214 150 / 26%);
+}
+
+/* Lit by the cord: the beam reads stronger when the room is dark. */
+.theme-night .ambient-scene__beam,
+.ambient-scene.theme-night .ambient-scene__beam {
+  opacity: 0.72;
+}
+
+.theme-night .ambient-scene__grain {
+  mix-blend-mode: soft-light;
+  opacity: 0.028;
+}
+
+.ambient-scene[data-paused="true"] .ambient-scene__mesh,
+.ambient-scene[data-paused="true"] .ambient-scene__circle,
+.ambient-scene[data-paused="true"] .ambient-scene__meteor {
+  animation-play-state: paused;
+  will-change: auto;
+}
+
+/* Paused mid-sweep can strand the ray across the text, so it parks at rest. */
+.ambient-scene[data-paused="true"] .ambient-scene__beam {
+  animation: none;
+  will-change: auto;
+  transform: rotate(-4deg);
+  opacity: 0.42;
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__meteors {
+  display: none;
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__mesh,
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__circle {
+  animation: none;
+  will-change: auto;
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__beam {
+  animation: none;
+  will-change: auto;
+  transform: rotate(-4deg);
+  opacity: 0.42;
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__circle {
+  opacity: 0.3;
+  transform: scale(0.72);
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__circle:nth-child(2) {
+  transform: scale(0.88);
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__circle:nth-child(3) {
+  transform: scale(1.04);
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__liquid,
+.ambient-scene[data-paused="true"] .ambient-scene__liquid {
+  visibility: hidden;
+  transition: none;
+}
+
+.ambient-scene[data-reduced-motion="true"] .ambient-scene__dim {
+  transition: none;
+}
+
+/* Only the 44 x 48 handle accepts input; the cord and hint pass it through. */
+.pull-cord {
+  --pull-cord-linen: #e9dfc7;
+  --pull-cord-thread: #a99b7c;
+  --pull-cord-ink: #655d48;
+  --pull-cord-focus: #546a45;
+  position: fixed;
+  top: 0;
+  right: clamp(14px, 3vw, 44px);
+  z-index: 50;
+  width: 44px;
+  height: 108px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pull-cord__thread {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 64px;
+  border-radius: 0 0 2px 2px;
+  background:
+    repeating-linear-gradient(
+      145deg,
+      transparent 0 2px,
+      rgb(104 87 55 / 18%) 2px 3px
+    ),
+    linear-gradient(
+      90deg,
+      var(--pull-cord-thread),
+      var(--pull-cord-linen) 48%,
+      #c4b798
+    );
+  box-shadow: 1px 0 2px rgb(68 56 32 / 10%);
+  transform-origin: center top;
+}
+
+.pull-cord__handle {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 48px;
+  min-width: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--pull-cord-ink);
+  box-shadow: none;
+  font: inherit;
+  line-height: 1;
+  appearance: none;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pull-cord__handle[data-pulling="true"] {
+  cursor: grabbing;
+}
+
+.pull-cord__handle:focus-visible {
+  outline: 2px solid var(--pull-cord-focus);
+  outline-offset: 3px;
+  background: rgb(211 189 135 / 12%);
+}
+
+.pull-cord__brass {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgb(83 62 27 / 18%));
+  transition: filter 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pull-cord__handle:hover .pull-cord__brass {
+    filter: drop-shadow(0 3px 4px rgb(125 92 33 / 28%)) brightness(1.06);
+  }
+}
+
+.pull-cord__hint {
+  position: absolute;
+  top: 111px;
+  right: 0;
+  color: var(--pull-cord-ink);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.theme-night .pull-cord,
+.pull-cord[data-night="true"] {
+  --pull-cord-linen: #ded1ad;
+  --pull-cord-thread: #9b8b67;
+  --pull-cord-ink: #d0c4a4;
+  --pull-cord-focus: #e2c77d;
+}
+
+.pull-cord[data-reduced-motion="true"] .pull-cord__brass {
+  transition: none;
+}
+
+@keyframes ambient-scene-sweep {
+  0% {
+    transform: rotate(-9deg);
+    opacity: 0.38;
+  }
+  46% {
+    transform: rotate(3deg);
+    opacity: 0.62;
+  }
+  100% {
+    transform: rotate(11deg);
+    opacity: 0.4;
+  }
+}
+
+@keyframes ambient-scene-drift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(1%, 2%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(3%, -2%, 0) scale(1.02);
+  }
+}
+
+@keyframes ambient-scene-breathe {
+  0% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+@keyframes ambient-scene-meteor {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--m-tilt, 16deg)) translateY(-28vh);
+  }
+  5% {
+    opacity: 0.95;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  48% {
+    opacity: 0;
+    transform: rotate(var(--m-tilt, 16deg)) translateY(118vh);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--m-tilt, 16deg)) translateY(118vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-scene__meteors {
+    display: none;
+  }
+
+  .ambient-scene__mesh,
+  .ambient-scene__circle {
+    animation: none;
+    will-change: auto;
+  }
+
+  .ambient-scene__beam {
+    animation: none;
+    will-change: auto;
+    transform: rotate(-4deg);
+    opacity: 0.42;
+  }
+
+  .ambient-scene__circle {
+    opacity: 0.3;
+    transform: scale(0.72);
+  }
+  .ambient-scene__circle:nth-child(2) {
+    transform: scale(0.88);
+  }
+  .ambient-scene__circle:nth-child(3) {
+    transform: scale(1.04);
+  }
+  .ambient-scene__liquid {
+    display: none;
+  }
+  .ambient-scene__dim,
+  .pull-cord__brass {
+    transition: none;
+  }
+}
+
+/* Narrow screens get fewer streaks so the sky stays quiet. */
+@media (max-width: 620px) {
+  .ambient-scene__meteor:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ambient-scene {
+    display: none;
+  }
+  .pull-cord__thread {
+    background: CanvasText;
+  }
+  .pull-cord__hint {
+    color: CanvasText;
+  }
+  .pull-cord__handle {
+    outline: 1px solid ButtonText;
+  }
+  .pull-cord__handle:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

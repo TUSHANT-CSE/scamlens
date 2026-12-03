@@ -1,0 +1,120 @@
+/* Boot loader: Miso asleep in a pool of lamplight, drawn with the same beads
+   as the bloom. The chip under the heading is the only status shown, because
+   the wait really is one round-trip and a fake percentage would be a lie. */
+.loader-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 172px;
+  height: 118px;
+  animation: loader-in 640ms var(--ease) both;
+}
+.loader-glow {
+  position: absolute;
+  width: 164px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(
+    52% 50% at 50% 54%,
+    #fff5d8,
+    #f4f8e8a8 58%,
+    transparent 78%
+  );
+  opacity: 0.66;
+  animation: loader-glow 4.8s ease-in-out infinite;
+}
+.loader-beads {
+  position: relative;
+  display: block;
+  width: 172px;
+  height: 118px;
+}
+.loader-hud {
+  /* The grid's 20px gap is for the big blocks; this line belongs to the h1. */
+  margin-top: -12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fbfcf5cc;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #768570;
+  animation: loader-hud 560ms var(--ease) both;
+}
+.loader-hud i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8fb37f;
+  animation: loader-blink 1.25s steps(1, end) infinite;
+}
+@keyframes loader-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes loader-glow {
+  50% {
+    opacity: 0.86;
+    transform: scale(1.05);
+  }
+}
+@keyframes loader-hud {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes loader-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.theme-night .loader-glow {
+  background: radial-gradient(
+    52% 50% at 50% 54%,
+    #f4dc9f33,
+    #9fbca01a 58%,
+    transparent 78%
+  );
+}
+.theme-night .loader-hud {
+  background: #23412fcc;
+  border-color: #365040;
+  color: #a9b8a0;
+}
+.theme-night .loader-hud i {
+  background: #cfe0a0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-stage,
+  .loader-glow,
+  .loader-hud,
+  .loader-hud i {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .loader-glow {
+    display: none;
+  }
+  .loader-beads {
+    forced-color-adjust: none;
+  }
+}
+@media (max-width: 620px) {
+  .loader-stage,
+  .loader-beads {
+    width: 148px;
+    height: 102px;
+  }
+  .loader-glow {
+    width: 142px;
+    height: 90px;
+  }
+}

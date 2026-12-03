@@ -1,0 +1,107 @@
+/* The canvas is decorative; the orb button keeps focus, rings and icon. */
+.voice-orb--cat .voice-orb__sphere {
+  inset: 10%;
+  background:
+    radial-gradient(
+      ellipse at 30% 18%,
+      rgb(201 176 255 / 20%),
+      transparent 58%
+    ),
+    radial-gradient(ellipse at 74% 84%, rgb(89 227 210 / 18%), transparent 60%),
+    radial-gradient(circle at 50% 58%, rgb(20 53 74 / 72%), rgb(24 14 52 / 88%));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 18%),
+    inset 0 -12px 24px rgb(22 123 144 / 28%),
+    0 10px 26px rgb(46 26 88 / 22%);
+}
+
+.voice-orb--cat[data-state="unavailable"] .voice-orb__sphere {
+  background: radial-gradient(
+    circle at 50% 55%,
+    rgb(24 14 52 / 78%),
+    rgb(16 12 30 / 88%)
+  );
+}
+
+.particle-cat {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The glass sheen sits above the particles so the cloud reads as lit from one
+   side instead of a flat dot matrix. */
+.voice-orb--cat .voice-orb__glass {
+  background:
+    radial-gradient(
+      ellipse at 30% 12%,
+      rgb(255 255 255 / 34%),
+      transparent 34%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 58%,
+      rgb(20 10 44 / 55%) 100%
+    );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+}
+
+/* Small orbs crop the silhouette's built-in margin so Miso still reads. */
+.voice-orb--compact .particle-cat {
+  inset: -6%;
+}
+
+.theme-night .voice-orb--cat .voice-orb__sphere {
+  background:
+    radial-gradient(
+      ellipse at 30% 18%,
+      rgb(174 236 190 / 14%),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 74% 84%,
+      rgb(126 226 210 / 16%),
+      transparent 60%
+    ),
+    radial-gradient(circle at 50% 58%, rgb(9 34 30 / 78%), rgb(6 20 18 / 92%));
+}
+
+/* The state glyph sits in the corner so it never covers Miso's face. A dark
+   halo keeps it readable against the particle cloud, so no plate is needed:
+   padding on an <svg> shrinks its drawing box to nothing. */
+.voice-orb--cat .voice-orb__icon {
+  position: absolute;
+  z-index: 2;
+  inset: auto 3% 5% auto;
+  width: 21%;
+  height: 21%;
+  min-width: 0;
+  min-height: 0;
+  filter: drop-shadow(0 0 5px #0f0822e0) drop-shadow(0 1px 2px #0f082299);
+}
+
+/* At 60px a glyph would only clutter the silhouette; the ring state is enough. */
+.voice-orb--compact .voice-orb__icon {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .particle-cat {
+    display: none;
+  }
+  /* The glyph becomes the whole orb, so it returns to the centre at any size. */
+  .voice-orb--cat .voice-orb__icon,
+  .voice-orb--compact .voice-orb__icon {
+    display: block;
+    position: relative;
+    inset: auto;
+    width: 19%;
+    height: 19%;
+    min-width: 19px;
+    min-height: 19px;
+    filter: none;
+  }
+}

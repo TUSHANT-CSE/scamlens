@@ -1,0 +1,494 @@
+/* Post-scam rescue checklist. Reads like a printed card: calm, ordered, no red. */
+/* The doorway sits where the person already is: the report, then the home page. */
+.rescue-invite {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 13px 15px;
+  border: 1px solid #cfdcc0;
+  border-radius: 15px;
+  background: #f4f8ec;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+.rescue-invite:hover {
+  border-color: var(--moss);
+  box-shadow: 0 8px 22px #1d3b2c1a;
+}
+.rescue-invite:active {
+  transform: scale(0.994);
+}
+.rescue-invite > svg {
+  color: var(--moss);
+}
+.rescue-invite-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--white);
+  color: var(--forest);
+}
+.rescue-invite strong {
+  display: block;
+  font-family: "Manrope", sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.rescue-invite small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.theme-night .rescue-invite {
+  border-color: #42604c;
+  background: #1d3429;
+}
+.theme-night .rescue-invite:hover {
+  box-shadow: 0 8px 22px #05100c59;
+}
+.rescue-dialog {
+  width: 760px;
+  overflow: hidden;
+}
+.rescue-dialog .close-modal {
+  top: 18px;
+  right: 18px;
+}
+.rescue {
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 34px 36px 38px;
+  scrollbar-width: thin;
+}
+.rescue-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  /* Keeps the language pills clear of the dialog's close button. */
+  padding-right: 44px;
+}
+.rescue-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: #e9f0dd;
+  color: var(--forest);
+}
+.rescue-title {
+  font-family: "Manrope", sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  margin: 0 0 6px;
+  outline: none;
+}
+.rescue-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 44ch;
+}
+.rescue-langs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #eef1e6;
+}
+.rescue-langs button {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 11px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 180ms var(--ease),
+    color 180ms var(--ease);
+}
+.rescue-langs button.active {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #2c4a3826;
+}
+.rescue-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 4px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: #f1f5e9;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 600;
+}
+.rescue-progress button {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--moss);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rescue-phase {
+  margin-top: 26px;
+}
+.rescue-phase h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--forest);
+}
+.rescue-phase h3 small {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #93a08a;
+}
+.rescue-phase ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+}
+.rescue-phase li {
+  position: relative;
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+.rescue-phase li::before {
+  content: "";
+  position: absolute;
+  top: 25px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d5ddc7;
+  transition: background 220ms var(--ease);
+}
+.rescue-phase li button {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 15px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--white);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+.rescue-phase li button:hover {
+  border-color: #c3d0b1;
+  box-shadow: 0 6px 20px #1d3b2c14;
+}
+.rescue-phase li button:active {
+  transform: scale(0.995);
+}
+.rescue-box {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #c9d4b8;
+  border-radius: 9px;
+  background: #fbfcf6;
+  color: transparent;
+  transition:
+    background 220ms var(--ease),
+    border-color 220ms var(--ease),
+    color 220ms var(--ease);
+}
+.rescue-box > svg {
+  width: 0;
+  height: 0;
+  transition:
+    width 180ms var(--ease),
+    height 180ms var(--ease);
+}
+.rescue-phase li strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.15px;
+}
+.rescue-phase li small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.rescue-phase li.done button {
+  border-color: #cddcc0;
+  background: #f6f9ef;
+}
+.rescue-phase li.done::before {
+  background: var(--moss);
+}
+.rescue-phase li.done .rescue-box {
+  border-color: var(--moss);
+  background: var(--moss);
+  color: #fbfff4;
+}
+.rescue-phase li.done .rescue-box > svg {
+  width: 15px;
+  height: 15px;
+}
+.rescue-phase li.done strong {
+  color: #4e6449;
+}
+.rescue-refs {
+  margin-top: 28px;
+  padding: 18px 20px 20px;
+  border: 1px dashed #cfd9c1;
+  border-radius: 17px;
+  background: #fbfcf5;
+}
+.rescue-refs h3,
+.rescue-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.rescue-refs label {
+  display: block;
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.rescue-refs input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.rescue-refs input::placeholder {
+  color: #aab5a1;
+}
+.rescue-refs .micro {
+  margin: 14px 0 0;
+}
+.rescue-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 224px;
+  gap: 22px;
+  align-items: start;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.rescue-card-copy p {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.rescue-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.rescue-honest {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #8d9885;
+}
+.rescue-honest > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.rescue-preview {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  box-shadow: 0 12px 34px #1d3b2c2b;
+}
+.rescue-preview--live {
+  transition: transform 400ms var(--ease);
+}
+.rescue-preview--live:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+}
+/* The checklist is read under stress, so night keeps the same order and only
+   lifts the tints — no pure black, no alarming red. */
+.theme-night .rescue-mark {
+  background: #2b4536;
+}
+.theme-night .rescue-langs {
+  background: #243d31;
+}
+.theme-night .rescue-langs button {
+  color: #90a486;
+}
+.theme-night .rescue-langs button.active {
+  color: var(--ink);
+  box-shadow: 0 1px 4px #05100c66;
+}
+.theme-night .rescue-progress {
+  background: #243d31;
+}
+.theme-night .rescue-phase h3 small {
+  color: #8ba085;
+}
+.theme-night .rescue-phase li::before {
+  background: #46604e;
+}
+.theme-night .rescue-phase li button:hover {
+  border-color: #4c6853;
+  box-shadow: 0 6px 20px #05100c4d;
+}
+.theme-night .rescue-box {
+  border-color: #4a6450;
+  background: #1f382d;
+}
+.theme-night .rescue-phase li.done button {
+  border-color: #4f6d54;
+  background: #21392e;
+}
+.theme-night .rescue-phase li.done .rescue-box {
+  border-color: var(--moss);
+  background: var(--moss);
+  color: #16281f;
+}
+.theme-night .rescue-phase li.done strong {
+  color: #c3d6a0;
+}
+.theme-night .rescue-refs {
+  border-color: #42604c;
+  background: #1d3429;
+}
+.theme-night .rescue-refs input::placeholder {
+  color: #7c9178;
+}
+.theme-night .rescue-honest {
+  color: #8ba085;
+}
+.theme-night .rescue-preview {
+  box-shadow: 0 12px 34px #05100c80;
+}
+/* Devanagari needs more leading and a slightly larger optical size. */
+.rescue-hi .rescue-phase li small,
+.rescue-hi .rescue-head p,
+.rescue-hi .rescue-card-copy p {
+  line-height: 1.75;
+}
+.rescue-hi .rescue-phase li strong {
+  font-size: 14.5px;
+}
+@media (max-width: 700px) {
+  .rescue {
+    padding: 26px 20px 30px;
+  }
+  .rescue-head {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .rescue-langs {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .rescue-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rescue-preview {
+    width: 190px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rescue-invite,
+  .rescue-langs button,
+  .rescue-phase li button,
+  .rescue-box,
+  .rescue-box > svg,
+  .rescue-phase li::before,
+  .rescue-preview {
+    transition: none;
+  }
+  .rescue-preview--live:hover {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .rescue-langs,
+  .rescue-progress,
+  .rescue-refs {
+    background: Canvas;
+  }
+  .rescue-phase li button,
+  .rescue-invite,
+  .rescue-box,
+  .rescue-refs,
+  .rescue-refs input {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .rescue-phase li.done .rescue-box {
+    background: Canvas;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+  .rescue-preview {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,60 @@
+/* The bloom is decoration behind the hero words: it never takes clicks. */
+.particle-flower {
+  position: absolute;
+  z-index: 0;
+  width: var(--flower-size, 300px);
+  aspect-ratio: 200 / 250;
+  display: block;
+  pointer-events: none;
+}
+
+.hero,
+.hero-content,
+.auth-welcome {
+  position: relative;
+}
+
+/* Every word and card sits above the particle cloud, never inside it. */
+.hero-content > :not(.particle-flower),
+.auth-welcome > :not(.particle-flower) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Head behind the closing words, stem falling along the outer edge. */
+.particle-flower--welcome {
+  top: -72px;
+  right: -70px;
+  --flower-size: min(480px, 104%);
+}
+
+.particle-flower--hero {
+  top: -86px;
+  right: -64px;
+  --flower-size: min(600px, 112%);
+}
+
+@media (max-width: 900px) {
+  .particle-flower--welcome,
+  .particle-flower--hero {
+    --flower-size: min(330px, 84%);
+    top: -30px;
+    right: -22px;
+  }
+}
+
+@media (max-width: 620px) {
+  .particle-flower--welcome,
+  .particle-flower--hero {
+    --flower-size: 258px;
+    top: -14px;
+    right: -12px;
+    opacity: 0.85;
+  }
+}
+
+@media (forced-colors: active) {
+  .particle-flower {
+    display: none;
+  }
+}

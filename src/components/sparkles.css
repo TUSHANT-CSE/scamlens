@@ -1,0 +1,132 @@
+/*
+ * Ambient glints. Everything here is transform and opacity on one element; the
+ * star is a clip-path, the halo is the element's own background, the streak is
+ * a pseudo. Nothing blurs, nothing blends, and the whole layer retires with the
+ * rest of the ambience when motion is paused.
+ */
+
+.sparkles {
+  position: fixed;
+  inset: 0;
+  /* Above the paper, below the island, the toast and every dialog. */
+  z-index: 2;
+  pointer-events: none;
+  contain: layout style paint;
+}
+
+.glint {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--spark-halo), transparent 74%);
+  animation: glint var(--dur) var(--ease) var(--delay) infinite;
+}
+
+/* The four-point star: concave sides, which is what separates a glint from a
+   plain diamond. The fill is radial, not linear — measured in rendered pixels,
+   a 140deg gradient lit one half of the star and left the other half in the
+   arm colour, so the day glint read as a broken shape instead of a star. The
+   centre sits slightly up-left so the pinpoint still has a direction. */
+.glint::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  background: radial-gradient(
+    circle at 44% 40%,
+    var(--spark-core) var(--spark-core-stop, 34%),
+    var(--spark-edge)
+  );
+  clip-path: polygon(
+    50% 0,
+    59% 41%,
+    100% 50%,
+    59% 59%,
+    50% 100%,
+    41% 59%,
+    0 50%,
+    41% 41%
+  );
+  transform: rotate(var(--rot));
+}
+
+/* The larger glints carry a horizontal flare, the way a lens streaks a point of
+   light. Hidden by opacity so the element never leaves the compositor path. */
+.glint::after {
+  content: "";
+  position: absolute;
+  left: -78%;
+  right: -78%;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--spark-flare, var(--spark-core)) 46%,
+    transparent
+  );
+  opacity: calc(var(--streak) * 0.75);
+}
+
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: calc(var(--peak) * 0.22);
+    transform: scale(0.62) rotate(4deg);
+  }
+  46% {
+    opacity: var(--peak);
+    transform: scale(1) rotate(9deg);
+  }
+  72% {
+    opacity: calc(var(--peak) * 0.4);
+    transform: scale(0.7) rotate(13deg);
+  }
+}
+
+/* Pure white on the warm paper measures about 1.07:1, which is no star at all,
+   so the day spark has to earn its contrast the other way round: a white
+   pinpoint that is only as bright as the paper allows, sitting on arms deep
+   enough in the violet to cast a shadow on cream. The night spark has the room
+   to be plain light, so it keeps a wider white core and a lilac edge. Stops are
+   fractions of the distance to the farthest corner, so they stay small. */
+.theme-day {
+  --spark-core: #ffffff;
+  --spark-core-stop: 19%;
+  --spark-edge: #5f36a0;
+  --spark-flare: #7a49bd;
+  --spark-halo: rgba(94, 56, 150, 0.3);
+}
+
+.theme-night {
+  --spark-core: #ffffff;
+  --spark-core-stop: 31%;
+  --spark-edge: #dcc9ff;
+  --spark-flare: #ffffff;
+  --spark-halo: rgba(226, 214, 255, 0.34);
+}
+
+/* A phone does not need fifteen twinkles competing with the bloom. */
+@media (max-width: 900px) {
+  .glint:nth-child(n + 9) {
+    display: none;
+  }
+}
+
+.app.motion-paused .glint {
+  animation: none;
+  opacity: calc(var(--peak) * 0.5);
+  transform: scale(0.8);
+}
+
+@media (forced-colors: active) {
+  .sparkles {
+    display: none;
+  }
+}

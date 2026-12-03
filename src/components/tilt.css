@@ -1,0 +1,12 @@
+/* Only a tilting card is styled: at rest there is no transform from us, so the
+   cards keep the hover lift their own CSS already has. */
+[data-tilt].is-tilting {
+  /* The springs write a new transform every frame. A transition on top of that
+     would lag the pointer and cost main-thread time for nothing. */
+  transition:
+    background-color 0.5s,
+    border-color 0.5s,
+    color 0.5s,
+    box-shadow 0.35s;
+  will-change: transform;
+}

@@ -1,0 +1,294 @@
+.miso-cat {
+  --miso-eye-x: 0px;
+  --miso-eye-y: 0px;
+  --miso-head-x: 0px;
+  --miso-head-y: 0px;
+  --miso-head-turn: 0deg;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 15;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 38%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+  vertical-align: middle;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  appearance: none;
+  isolation: isolate;
+}
+
+.miso-cat--companion {
+  width: 82px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
+.miso-cat:focus-visible {
+  outline: 3px solid #557a61;
+  outline-offset: 4px;
+}
+
+.miso-cat .miso-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+  transform: translateY(0);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.miso-cat .miso-ground {
+  transform-box: view-box;
+  transform-origin: 164px 278px;
+  animation: miso-shadow 4.8s ease-in-out infinite;
+}
+
+.miso-cat .miso-breath {
+  transform-box: view-box;
+  transform-origin: 160px 273px;
+  animation: miso-breathe 4.8s ease-in-out infinite;
+}
+
+.miso-cat .miso-head {
+  transform-box: view-box;
+  transform-origin: 160px 173px;
+  transform: translate(var(--miso-head-x), var(--miso-head-y))
+    rotate(var(--miso-head-turn));
+  transition: transform 180ms ease-out;
+}
+
+.miso-cat .miso-eye-look {
+  transform: translate(var(--miso-eye-x), var(--miso-eye-y));
+  transition: transform 100ms ease-out;
+}
+
+.miso-cat .miso-eye {
+  transform-box: view-box;
+  animation: miso-blink 7.4s ease-in-out infinite;
+}
+
+.miso-cat .miso-eye--left {
+  transform-origin: 124px 128px;
+}
+
+.miso-cat .miso-eye--right {
+  transform-origin: 196px 128px;
+}
+
+.miso-cat .miso-ear {
+  transform-box: view-box;
+}
+
+.miso-cat .miso-ear--left {
+  transform-origin: 112px 91px;
+  animation: miso-ear-left 11.2s ease-in-out infinite;
+}
+
+.miso-cat .miso-ear--right {
+  transform-origin: 211px 91px;
+  animation: miso-ear-right 13.6s ease-in-out infinite;
+}
+
+.miso-cat .miso-tail {
+  transform-box: view-box;
+  transform-origin: 226px 255px;
+  animation: miso-tail-sway 6.7s ease-in-out infinite;
+}
+
+.miso-cat .miso-paw-wave {
+  transform-box: view-box;
+  transform-origin: 204px 224px;
+  animation: miso-paw-hello 18s ease-in-out 3s infinite;
+}
+
+.miso-cat .miso-mouth-open {
+  transform-box: view-box;
+  transform-origin: 160px 166px;
+  transform: scaleY(0.18);
+  opacity: 0;
+}
+
+.miso-cat[data-speaking="true"] .miso-mouth-open {
+  opacity: 1;
+  transform: scaleY(0.7);
+  animation: miso-speak 540ms ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .miso-cat:hover .miso-art {
+    transform: translateY(-2px);
+  }
+}
+
+.miso-cat:focus-visible .miso-art {
+  transform: translateY(-2px);
+}
+
+.miso-cat:active .miso-art {
+  transform: translateY(0) scale(0.975);
+  transition-duration: 100ms;
+}
+
+@keyframes miso-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-0.6px) scale(1.008, 1.012);
+  }
+}
+
+@keyframes miso-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleX(0.97);
+    opacity: 0.86;
+  }
+}
+
+/* Brief soft closures, with long open-eye intervals and one sleepy double blink. */
+@keyframes miso-blink {
+  0%,
+  35%,
+  39%,
+  81%,
+  85%,
+  88%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  37%,
+  83%,
+  90% {
+    transform: scaleY(0.075);
+  }
+}
+
+@keyframes miso-ear-left {
+  0%,
+  57%,
+  67%,
+  100% {
+    transform: rotate(0deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  63% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes miso-ear-right {
+  0%,
+  28%,
+  39%,
+  100% {
+    transform: rotate(0deg);
+  }
+  32% {
+    transform: rotate(5deg);
+  }
+  35% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes miso-tail-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes miso-paw-hello {
+  0%,
+  71%,
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+  75%,
+  81% {
+    transform: rotate(-67deg);
+  }
+  78%,
+  84% {
+    transform: rotate(-51deg);
+  }
+}
+
+@keyframes miso-speak {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  24% {
+    transform: scaleY(0.95);
+  }
+  48% {
+    transform: scaleY(0.45);
+  }
+  73% {
+    transform: scaleY(0.8);
+  }
+}
+
+/* The explicit prop and system preference independently stop every animation. */
+.miso-cat[data-reduced-motion="true"],
+.miso-cat[data-reduced-motion="true"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.miso-cat[data-reduced-motion="true"] .miso-art,
+.miso-cat[data-reduced-motion="true"] .miso-head,
+.miso-cat[data-reduced-motion="true"] .miso-eye-look {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miso-cat,
+  .miso-cat * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .miso-cat .miso-art,
+  .miso-cat .miso-head,
+  .miso-cat .miso-eye-look {
+    transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .miso-cat .miso-art {
+    forced-color-adjust: none;
+  }
+
+  .miso-cat:focus-visible {
+    outline-color: ButtonText;
+  }
+}
