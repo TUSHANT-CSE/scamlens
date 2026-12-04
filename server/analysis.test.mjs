@@ -30,6 +30,21 @@ for (const [title, text, expected] of [
     "URGENT: transfer the payment within 2 hours.",
     "high",
   ],
+  [
+    "rupee amount sent to a UPI id under time pressure",
+    "Your KYC is expired. Send Rs 2500 to UPI 9876543210@ybl within 2 hours to keep the account active.",
+    "high",
+  ],
+  [
+    "symbol amount with an expiry",
+    "Verification expires today: pay ₹199 to this bank account immediately to avoid suspension.",
+    "high",
+  ],
+  [
+    "payment language without pressure",
+    "Here is my bank account number for the rent, I will send it next week.",
+    "unknown",
+  ],
   ["OTP request", "Please send your OTP so we can unlock the account.", "high"],
   ["PIN request", "Tell me your PIN to release the transfer.", "high"],
   ["remote access", "Install AnyDesk and let our technician help you.", "high"],

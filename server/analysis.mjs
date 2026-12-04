@@ -13,7 +13,7 @@ export const SAFETY_LIMITATIONS = [
 const urgency =
   /\b(?:urgent|immediately|right now|act now|last (?:chance|warning)|within \d+ (?:minutes?|hours?)|today only|expires? (?:today|soon)|account (?:will be |is )?(?:suspended|closed|blocked))\b/i;
 const payment =
-  /\b(?:pay(?:ment)?|transfer|wire|send (?:money|funds)|gift cards?|bitcoin|crypto(?:currency)?|deposits?|fees?)\b/i;
+  /\b(?:pay(?:ment)?|transfer|wire|send (?:money|funds)|gift cards?|bitcoin|crypto(?:currency)?|deposits?|fees?|upi|gpay|phonepe|paytm|bhim|neft|imps|rtgs|bank account|account (?:number|details)|(?:rs|inr)\.?\s*\d+)\b|₹\s*\d+/i;
 const secrets =
   /\b(?:OTP|PIN|one[- ]time (?:password|code)|verification code|security code|password|passcode|recovery phrase|seed phrase)\b/i;
 const secretRequest =
