@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { request as httpRequest } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createApp } from "./app.mjs";
+import { openPostgresStore } from "./store-postgres.mjs";
 import { hostedRequestGuard } from "./security.mjs";
 import {
   COOKIE_NAME,
@@ -338,4 +339,94 @@ test("the hosted entry fails closed without a database URL and an origin", async
     () => hostedApp({ DATABASE_URL: "postgres://user@host/db" }),
     /PUBLIC_ORIGIN is required/,
   );
+});
+
+/* The hosted database is a cold-start problem as much as a schema problem, and the
+   first production deployment proved it: a slow handshake made the driver reject a
+   promise nobody was holding, which ended the whole function. openPostgresStore()
+   takes its client as an option so that behaviour is testable without a server. */
+function fakeClient(outcomes, calls) {
+  const take = () => {
+    const outcome = outcomes.shift() ?? {};
+    calls.queries += 1;
+    if (outcome.error) return Promise.reject(outcome.error);
+    return Promise.resolve(outcome.rows ?? []);
+  };
+  const sql = Object.assign(() => take(), {
+    unsafe: () => take(),
+    begin: (work) => take().then(() => work(sql)),
+    end: () => Promise.resolve(),
+  });
+  return () => {
+    calls.sql = sql;
+    return sql;
+  };
+}
+
+const cold = (message = "write CONNECT_TIMEOUT db.example:5432") =>
+  Object.assign(new Error(message), { code: "CONNECT_TIMEOUT" });
+
+test("a cold bootstrap is retried inside the request instead of floating away", async (t) => {
+  const stray = [];
+  const watch = (error) => stray.push(error);
+  process.on("unhandledRejection", watch);
+  t.after(() => process.off("unhandledRejection", watch));
+  const calls = { queries: 0 };
+  const store = openPostgresStore("postgres://user@db/app", {
+    client: fakeClient(
+      [{ error: cold() }, {}, { rows: [{ id: "u1", name: "Ada", email: "a@x.test" }] }],
+      calls,
+    ),
+  });
+  const user = await store.findByEmail("a@x.test");
+  process.off("unhandledRejection", watch);
+  assert.deepEqual(stray, [], "a rejected bootstrap must never go unhandled");
+  assert.equal(user.email, "a@x.test");
+  assert.equal(calls.queries, 3, "schema, schema retry, select");
+});
+
+test("a transient connection error costs one retry, not the request", async () => {
+  const calls = { queries: 0 };
+  const store = openPostgresStore("postgres://user@db/app", {
+    client: fakeClient(
+      [{}, { error: cold() }, { rows: [{ id: "u1", name: "Ada", email: "a@x.test" }] }],
+      calls,
+    ),
+  });
+  assert.equal((await store.findByEmail("a@x.test")).id, "u1");
+  assert.equal(calls.queries, 3);
+});
+
+test("a real database error is reported, not quietly retried", async () => {
+  const calls = { queries: 0 };
+  const store = openPostgresStore("postgres://user@db/app", {
+    client: fakeClient(
+      [{}, { error: Object.assign(new Error("syntax error at or near SELCT"), { code: "42601" }) }],
+      calls,
+    ),
+  });
+  await assert.rejects(
+    () => store.findByEmail("a@x.test"),
+    /syntax error at or near/,
+  );
+  assert.equal(calls.queries, 2, "only the schema and the failed query");
+});
+
+test("a session write survives a cold connection by retrying its transaction", async () => {
+  const calls = { queries: 0 };
+  const store = openPostgresStore("postgres://user@db/app", {
+    client: fakeClient([{}, { error: cold() }], calls),
+  });
+  const cookies = {};
+  await store.startSession(
+    { cookies: {} },
+    {
+      cookie: (name, value) => {
+        cookies[name] = value;
+      },
+      clearCookie: () => {},
+    },
+    { id: "u1", name: "Ada", email: "a@x.test" },
+  );
+  assert.ok(validToken(cookies[COOKIE_NAME]), "a usable session cookie is set");
 });
