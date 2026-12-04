@@ -255,7 +255,7 @@ export function createApp({
         .json({ error: error.message, code: error.code });
     // Do not log request bodies, images, credentials, provider responses, or exception details.
     res.status(500).json({
-      error: "The local server could not complete this request.",
+      error: "The service could not complete this request. Try again in a moment.",
       code: "INTERNAL_ERROR",
     });
   });

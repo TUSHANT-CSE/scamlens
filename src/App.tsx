@@ -187,8 +187,17 @@ export default function App() {
       setUser(session.user);
     } catch {
       setStatus(null);
+      /* The advice has to match where the app is running. On a deployed origin
+         there is no API for anyone to start — a failure there is a cold or
+         briefly unreachable function, and "start the server" reads like a
+         instruction aimed at the wrong person. */
+      const local = /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/.test(
+        window.location.hostname,
+      );
       setConnectionError(
-        "The local server isn’t connected. Start the API, then retry.",
+        local
+          ? "The local server isn’t connected. Start the API, then retry."
+          : "ScamLens can’t reach its service right now. The first attempt after a quiet spell can take a few seconds — retry in a moment.",
       );
     } finally {
       await sweep;
