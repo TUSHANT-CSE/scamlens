@@ -9,18 +9,29 @@ A calm, local-first scam checker: paste the message that made you uneasy, and Sc
 ![Vite 7](https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white)
 ![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![Node 24](https://img.shields.io/badge/Node.js-24-339933?logo=node.js&logoColor=white)
-![Tests 182](https://img.shields.io/badge/Tests-182%20passing-2ea44f)
+![Tests 189](https://img.shields.io/badge/Tests-189%20passing-2ea44f)
+
+[![Live demo](https://img.shields.io/badge/LIVE-Open%20ScamLens-8b58ed?style=for-the-badge)](https://scamlens-zeta.vercel.app)
 
 [![Watch the ScamLens cinematic demo](docs/showcase/scamlens-cinematic-poster.jpg)](docs/showcase/scamlens-cinematic-demo.mp4)
 
-**[Watch the 16-second project reel](docs/showcase/scamlens-cinematic-demo.mp4)** · [Screenshots](#screenshots) · [Run locally](#run-locally) · [How the checking works](#how-the-checking-works) · [Security notes](#data-and-security-notes)
+**[Open the live app](https://scamlens-zeta.vercel.app)** · [Watch the 16-second project reel](docs/showcase/scamlens-cinematic-demo.mp4) · [Screenshots](#screenshots) · [Run locally](#run-locally) · [How the checking works](#how-the-checking-works) · [Security notes](#data-and-security-notes)
 
 ScamLens is deliberately not a scary security dashboard. It opens on a quiet sanctuary, a companion cat named Miso, and a lens for the message you were not sure about. The engine never opens a link, never contacts the sender, and never claims to prove a scam — it names the pressure tactics it can see in your own text, then tells you what a safe next step looks like.
+
+## Live demo
+
+**[scamlens-zeta.vercel.app](https://scamlens-zeta.vercel.app)**
+
+- The deployed app runs the same rule engine as a local run. No AI key is configured, so `/api/status` reports `mode: "local"` and `aiConfigured: false` — every check is answered by the on-server pattern engine, and screenshot reading is unavailable in that mode. Paste the message text instead.
+- There is no shared demo login: create your own account in the app. Accounts and sessions live in a hosted Postgres store (`server/store-postgres.mjs`), so a session survives between serverless invocations and works across devices.
+- Saved checks stay in your own browser's local storage, per account, whether the API runs locally or on Vercel.
+- The first request after a long idle period can take a few seconds while the function and the database wake up together.
 
 ## What it does
 
 - **Check a message** — paste a suspicious text, SMS or chat screenshot caption and get a verdict in plain language, with the exact quoted phrase that triggered each signal
-- **Seven signal families** — manufactured urgency, payment and gift-card pressure, requests for OTP / PIN / passwords, remote-access installation, prize and reward bait, false authority, and legal or arrest threats
+- **Seven signal families** — manufactured urgency, payment / UPI / gift-card pressure, requests for OTP / PIN / passwords, remote-access installation, prize and reward bait, false authority, and legal or arrest threats
 - **144 field-guide topics** (12 featured) covering the patterns people actually get sent, written in English and हिन्दी
 - **Rescue mode** — 11 ordered steps across three phases (right now, today, next few days) for the moment money or access has already left your hands, including 1930 and cybercrime.gov.in
 - **Family card** — a shareable one-screen warning for parents and colleagues, copyable in a tap
@@ -180,6 +191,7 @@ Motion is Canvas 2D, CSS and SVG only — there is no WebGL, no Three.js and no 
 - `vercel.json` rewrites `/api/*` onto one Node function and passes the real path as `?path=`; `restorePath()` in `api/index.mjs` restores it and refuses any hand-made `?path=` that does not start with `api/`.
 - Vercel's serverless body limit (about 4.5 MB) is lower than the app's own 8 MB JSON limit, so a very large screenshot upload can be rejected by the platform before Express sees it. Local runs keep the full 8 MB.
 - Serverless functions are stateless, which is why hosted deployments use the Postgres adapter instead of the SQLite file. `data/` is git-ignored and never shipped.
+- A container wakes the database at the same moment it wakes itself, so `store-postgres.mjs` creates its tables on first request, hands a failed bootstrap to the next request instead of letting it reject unhandled, and retries one transient connection error inside the call.
 - Speech synthesis and speech recognition are browser features, not server features; Chrome and Edge give the best voice results.
 
 ## Documentation
