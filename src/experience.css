@@ -1455,6 +1455,11 @@ textarea,
     min-height: 112px;
     padding-top: 24px;
     padding-right: 66px;
+    /* The nav pill becomes position: fixed here. A numeric z-index on this
+       header would trap the pill in its stacking context, so cards and the
+       cat runner paint over it and swallow taps. Keep the context open and
+       let the pill's own z-index reach the root. */
+    z-index: auto;
   }
   /* Four stages still have to fit one line on a phone. */
   .chain {
