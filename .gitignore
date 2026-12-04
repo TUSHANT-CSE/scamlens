@@ -7,3 +7,9 @@ data/
 artifacts/
 *.log
 *.tsbuildinfo
+
+.vercel
+.env*
+
+# The template is documentation, not a secret.
+!.env.example
